@@ -7,30 +7,76 @@
     <link rel="stylesheet" href="/static/app.css" />
   </head>
   <body>
-    <main class="layout">
-      <section class="panel">
-        <h1>Upload Documents</h1>
-        <p class="muted">Upload one JD, one resume, and optional reference notes.</p>
-        <form id="upload-form">
+    <main class="page-shell">
+      <section class="hero">
+        <p class="eyebrow">Structured Match Analysis</p>
+        <h1>Get Grounded JD-to-Resume Match Analysis</h1>
+        <p class="hero-copy">
+          Upload a JD, resume, and supporting notes to generate explainable match conclusions,
+          resume rewrites, and citation-backed follow-up answers.
+        </p>
+        <div class="hero-highlights">
+          <span>Citation-backed Follow-ups</span>
+          <span>Demo-ready Workflow</span>
+          <span>Match-first Results</span>
+        </div>
+      </section>
+
+      <section class="step-card" id="step-upload">
+        <div class="step-heading">
+          <span class="step-index">Step 1</span>
+          <div>
+            <h2>Upload Documents</h2>
+            <p>Add one JD, one resume, and optional reference notes.</p>
+          </div>
+        </div>
+        <form id="upload-form" class="upload-form">
           <input id="files" name="files" type="file" multiple required />
-          <button type="submit">Upload</button>
+          <button type="submit">Upload Files</button>
         </form>
-        <pre id="upload-output"></pre>
+        <div id="upload-status" class="status-line" aria-live="polite"></div>
+        <div id="document-list" class="document-list"></div>
       </section>
 
-      <section class="panel">
-        <h2>Match Analysis</h2>
-        <p class="muted">Run structured JD vs. resume analysis.</p>
-        <button id="analyze-button" type="button">Run Analysis</button>
-        <pre id="analysis-output"></pre>
+      <section class="step-card" id="step-analysis">
+        <div class="step-heading">
+          <span class="step-index">Step 2</span>
+          <div>
+            <h2>Match Analysis</h2>
+            <p>Review the strongest evidence, critical gaps, and suggested rewrites first.</p>
+          </div>
+        </div>
+        <div class="analysis-actions">
+          <button id="analyze-button" type="button">Generate Analysis</button>
+          <div id="analysis-status" class="status-line" aria-live="polite"></div>
+        </div>
+        <div id="analysis-panel" class="analysis-panel">
+          <article id="overall-match-card" class="result-card result-card-primary"></article>
+          <div class="result-grid">
+            <article id="strong-matches-card" class="result-card"></article>
+            <article id="gaps-card" class="result-card"></article>
+            <article id="risks-card" class="result-card"></article>
+            <article id="rewrite-card" class="result-card"></article>
+            <article id="interview-card" class="result-card result-card-wide"></article>
+          </div>
+        </div>
       </section>
 
-      <section class="panel">
-        <h2>Ask Follow-up</h2>
-        <p class="muted">Ask a grounded question using the uploaded reference material.</p>
-        <input id="chat-question" type="text" placeholder="Why should this candidate mention RAG?" />
-        <button id="chat-button" type="button">Ask</button>
-        <pre id="chat-output"></pre>
+      <section class="step-card" id="step-follow-up">
+        <div class="step-heading">
+          <span class="step-index">Step 3</span>
+          <div>
+            <h2>Follow-up Questions</h2>
+            <p>Ask grounded questions and review the supporting evidence.</p>
+          </div>
+        </div>
+        <div class="chat-form">
+          <input id="chat-question" type="text" placeholder="Why should this candidate mention RAG?" />
+          <button id="chat-button" type="button">Ask</button>
+        </div>
+        <div id="chat-status" class="status-line" aria-live="polite"></div>
+        <article id="chat-answer-card" class="result-card"></article>
+        <section id="citations-card" class="result-card"></section>
       </section>
     </main>
     <script src="/static/app.js"></script>
