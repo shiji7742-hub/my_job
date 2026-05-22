@@ -17,3 +17,18 @@ def test_index_page_contains_demo_hero_and_three_steps():
     assert "Upload Documents" in html
     assert "Match Analysis" in html
     assert "Follow-up Questions" in html
+
+
+def test_index_page_contains_structured_result_targets():
+    client = TestClient(create_app())
+
+    response = client.get("/")
+
+    assert response.status_code == 200
+    html = response.text
+    assert 'id="document-list"' in html
+    assert 'id="overall-match-card"' in html
+    assert 'id="strong-matches-card"' in html
+    assert 'id="gaps-card"' in html
+    assert 'id="chat-answer-card"' in html
+    assert 'id="citations-card"' in html
