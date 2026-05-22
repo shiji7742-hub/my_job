@@ -32,3 +32,14 @@ def test_index_page_contains_structured_result_targets():
     assert 'id="gaps-card"' in html
     assert 'id="chat-answer-card"' in html
     assert 'id="citations-card"' in html
+
+
+def test_index_page_contains_mode_badge_targets():
+    client = TestClient(create_app())
+
+    response = client.get("/")
+
+    assert response.status_code == 200
+    html = response.text
+    assert 'id="analysis-mode-badge"' in html
+    assert 'id="chat-mode-badge"' in html

@@ -23,9 +23,10 @@ class AnalysisService:
         jd_doc = self.documents.get(jd_document_id)
         resume_doc = self.documents.get(resume_document_id)
 
-        jd_data = self.extractor.extract_jd(jd_doc.clean_text)
-        resume_data = self.extractor.extract_resume(resume_doc.clean_text)
+        jd_data, jd_mode = self.extractor.extract_jd(jd_doc.clean_text)
+        resume_data, resume_mode = self.extractor.extract_resume(resume_doc.clean_text)
         result = self.matcher.match(jd_data=jd_data, resume_data=resume_data)
+        mode = "deepseek" if jd_mode == "deepseek" and resume_mode == "deepseek" else "fallback"
 
         analysis = self.analyses.create(
             jd_document_id=jd_document_id,
@@ -35,4 +36,4 @@ class AnalysisService:
             summary_reason=result["summary"]["reason"],
             payload_json=json.dumps(result, ensure_ascii=False),
         )
-        return {"analysis_id": analysis.id, **result}
+        return {"analysis_id": analysis.id, "mode": mode, **result}

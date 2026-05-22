@@ -10,9 +10,11 @@ const uploadStatus = document.getElementById("upload-status");
 const documentList = document.getElementById("document-list");
 const analyzeButton = document.getElementById("analyze-button");
 const analysisStatus = document.getElementById("analysis-status");
+const analysisModeBadge = document.getElementById("analysis-mode-badge");
 const chatButton = document.getElementById("chat-button");
 const chatStatus = document.getElementById("chat-status");
 const chatQuestion = document.getElementById("chat-question");
+const chatModeBadge = document.getElementById("chat-mode-badge");
 
 function escapeHtml(value) {
   return String(value)
@@ -37,6 +39,25 @@ function setReadyState(message = "") {
 
 function setError(target, message) {
   target.textContent = message;
+}
+
+function renderModeBadge(target, mode = "") {
+  if (!target) return;
+
+  if (!mode) {
+    target.textContent = "";
+    target.dataset.state = "";
+    return;
+  }
+
+  if (mode === "deepseek") {
+    target.textContent = "DeepSeek Active";
+    target.dataset.state = "deepseek";
+    return;
+  }
+
+  target.textContent = "Demo Fallback";
+  target.dataset.state = "fallback";
 }
 
 function renderDocuments(documents) {
@@ -67,6 +88,7 @@ function renderList(targetId, title, items) {
 function renderAnalysis(payload) {
   state.analysis = payload;
   state.analysisId = payload.analysis_id;
+  renderModeBadge(analysisModeBadge, payload.mode);
 
   document.getElementById("overall-match-card").innerHTML = `
     <p class="card-label">Overall Match</p>
@@ -82,6 +104,7 @@ function renderAnalysis(payload) {
 }
 
 function renderChatAnswer(payload) {
+  renderModeBadge(chatModeBadge, payload.mode);
   document.getElementById("chat-answer-card").innerHTML = `
     <h3>Answer</h3>
     <p>${escapeHtml(payload.answer)}</p>
@@ -119,6 +142,10 @@ uploadForm?.addEventListener("submit", async (event) => {
     }
     const payload = await response.json();
     state.documents = payload.documents ?? [];
+    state.analysis = null;
+    state.analysisId = null;
+    renderModeBadge(analysisModeBadge);
+    renderModeBadge(chatModeBadge);
     renderDocuments(state.documents);
     setReadyState("Documents uploaded.");
     analyzeButton.disabled = false;
@@ -157,6 +184,7 @@ analyzeButton?.addEventListener("click", async () => {
     const payload = await response.json();
     renderAnalysis(payload);
     analysisStatus.textContent = "Analysis ready.";
+    renderModeBadge(chatModeBadge);
     state.phase = "analysis-ready";
     chatButton.disabled = false;
   } catch (error) {

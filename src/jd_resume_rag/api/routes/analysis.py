@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from jd_resume_rag.core.dependencies import build_fake_llm, get_db_session
+from jd_resume_rag.core.dependencies import build_llm_client, get_db_session
 from jd_resume_rag.repositories.analysis import AnalysisRepository
 from jd_resume_rag.repositories.documents import DocumentRepository
 from jd_resume_rag.schemas.analysis import MatchRequest, MatchResponse
@@ -16,7 +16,7 @@ def build_analysis_service(session: Session) -> AnalysisService:
     return AnalysisService(
         documents=DocumentRepository(session),
         analyses=AnalysisRepository(session),
-        extractor=ExtractionService(build_fake_llm()),
+        extractor=ExtractionService(build_llm_client()),
         matcher=Matcher(),
     )
 

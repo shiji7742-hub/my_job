@@ -17,6 +17,16 @@ python -m uvicorn jd_resume_rag.main:app --reload
 python -m pytest -q
 ```
 
+## DeepSeek Setup
+
+Set these environment variables to enable real-model mode:
+
+- `APP_DEEPSEEK_API_KEY`
+- `APP_DEEPSEEK_BASE_URL`
+- `APP_DEEPSEEK_MODEL`
+
+If no key is configured, the app automatically stays in demo fallback mode.
+
 ## Evaluate
 
 ```bash

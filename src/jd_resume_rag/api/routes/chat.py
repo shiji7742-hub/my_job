@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from jd_resume_rag.core.dependencies import get_db_session
+from jd_resume_rag.core.dependencies import build_llm_client, get_db_session
 from jd_resume_rag.repositories.analysis import AnalysisRepository
 from jd_resume_rag.repositories.chat import ChatRepository
 from jd_resume_rag.repositories.documents import DocumentRepository
@@ -18,6 +18,7 @@ def build_chat_service(session: Session) -> ChatService:
         analyses=AnalysisRepository(session),
         chats=ChatRepository(session),
         store=InMemoryVectorStore(),
+        llm=build_llm_client(),
     )
 
 

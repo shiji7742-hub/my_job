@@ -19,8 +19,10 @@ def test_extractor_returns_structured_jd_and_resume():
     )
     service = ExtractionService(llm)
 
-    jd_data = service.extract_jd("Need Python FastAPI and RAG experience")
-    resume_data = service.extract_resume("Built FastAPI services and document QA tools")
+    jd_data, jd_mode = service.extract_jd("Need Python FastAPI and RAG experience")
+    resume_data, resume_mode = service.extract_resume("Built FastAPI services and document QA tools")
 
     assert jd_data["requirements"] == ["Python", "FastAPI", "RAG"]
     assert resume_data["skills"] == ["Python", "FastAPI"]
+    assert jd_mode == "fallback"
+    assert resume_mode == "fallback"

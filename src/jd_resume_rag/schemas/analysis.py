@@ -14,6 +14,7 @@ class SummaryOut(BaseModel):
 
 class MatchResponse(BaseModel):
     analysis_id: int
+    mode: str
     summary: SummaryOut
     job_requirements: list[str]
     resume_evidence: list[str]

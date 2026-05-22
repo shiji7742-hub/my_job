@@ -164,6 +164,34 @@ input[type="text"] {
   color: var(--muted);
 }
 
+.mode-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+}
+
+.mode-badge:empty {
+  display: none;
+}
+
+.mode-badge[data-state="deepseek"] {
+  background: rgba(15, 118, 110, 0.12);
+  border-color: rgba(15, 118, 110, 0.2);
+  color: var(--accent-strong);
+}
+
+.mode-badge[data-state="fallback"] {
+  background: rgba(148, 163, 184, 0.14);
+  border-color: rgba(100, 116, 139, 0.2);
+  color: #475569;
+}
+
 .document-list,
 .analysis-panel {
   margin-top: 16px;
