@@ -18,3 +18,9 @@ class DocumentRepository:
         self.session.commit()
         self.session.refresh(document)
         return document
+
+    def get(self, document_id: int) -> Document:
+        document = self.session.get(Document, document_id)
+        if document is None:
+            raise ValueError(f"Document {document_id} not found")
+        return document
