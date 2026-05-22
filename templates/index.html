@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JD Resume RAG Assistant</title>
+    <link rel="stylesheet" href="/static/app.css" />
+  </head>
+  <body>
+    <main class="layout">
+      <section class="panel">
+        <h1>Upload Documents</h1>
+        <p class="muted">Upload one JD, one resume, and optional reference notes.</p>
+        <form id="upload-form">
+          <input id="files" name="files" type="file" multiple required />
+          <button type="submit">Upload</button>
+        </form>
+        <pre id="upload-output"></pre>
+      </section>
+
+      <section class="panel">
+        <h2>Match Analysis</h2>
+        <p class="muted">Run structured JD vs. resume analysis.</p>
+        <button id="analyze-button" type="button">Run Analysis</button>
+        <pre id="analysis-output"></pre>
+      </section>
+
+      <section class="panel">
+        <h2>Ask Follow-up</h2>
+        <p class="muted">Ask a grounded question using the uploaded reference material.</p>
+        <input id="chat-question" type="text" placeholder="Why should this candidate mention RAG?" />
+        <button id="chat-button" type="button">Ask</button>
+        <pre id="chat-output"></pre>
+      </section>
+    </main>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
