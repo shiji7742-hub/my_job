@@ -10,3 +10,14 @@ def test_frontend_script_defines_multistep_state_and_render_helpers():
     assert "renderDocuments" in script
     assert "renderAnalysis" in script
     assert "renderChatAnswer" in script
+
+
+def test_frontend_assets_include_status_and_responsive_layout_rules():
+    css = Path("static/app.css").read_text(encoding="utf-8")
+    script = Path("static/app.js").read_text(encoding="utf-8")
+
+    assert ".hero" in css
+    assert ".step-card" in css
+    assert "@media (max-width: 768px)" in css
+    assert "setError" in script
+    assert "setReadyState" in script

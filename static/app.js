@@ -8,22 +8,11 @@ const state = {
 const uploadForm = document.getElementById("upload-form");
 const uploadStatus = document.getElementById("upload-status");
 const documentList = document.getElementById("document-list");
+const analyzeButton = document.getElementById("analyze-button");
 const analysisStatus = document.getElementById("analysis-status");
+const chatButton = document.getElementById("chat-button");
 const chatStatus = document.getElementById("chat-status");
 const chatQuestion = document.getElementById("chat-question");
-
-function setPhase(phase, message = "") {
-  state.phase = phase;
-  if (phase === "uploading") {
-    uploadStatus.textContent = message;
-  }
-  if (phase === "analyzing") {
-    analysisStatus.textContent = message;
-  }
-  if (phase === "asking") {
-    chatStatus.textContent = message;
-  }
-}
 
 function escapeHtml(value) {
   return String(value)
@@ -32,6 +21,22 @@ function escapeHtml(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
+}
+
+function setPhase(phase, message = "") {
+  state.phase = phase;
+  if (phase === "uploading") uploadStatus.textContent = message;
+  if (phase === "analyzing") analysisStatus.textContent = message;
+  if (phase === "asking") chatStatus.textContent = message;
+}
+
+function setReadyState(message = "") {
+  uploadStatus.textContent = message;
+  analysisStatus.textContent = state.documents.length ? "Ready to analyze." : "";
+}
+
+function setError(target, message) {
+  target.textContent = message;
 }
 
 function renderDocuments(documents) {
@@ -93,66 +98,101 @@ function renderChatAnswer(payload) {
           </article>
         `
       )
-      .join("")}
+      .join("") || "<p>No citations returned.</p>"}
   `;
 }
 
 uploadForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const formData = new FormData(uploadForm);
+  setPhase("uploading", "Uploading documents...");
+  analyzeButton.disabled = true;
+  chatButton.disabled = true;
 
-  const response = await fetch("/documents/upload", {
-    method: "POST",
-    body: formData,
-  });
-  const payload = await response.json();
-  state.documents = payload.documents ?? [];
-  setPhase("uploading", "Documents uploaded.");
-  renderDocuments(state.documents);
+  try {
+    const formData = new FormData(uploadForm);
+    const response = await fetch("/documents/upload", {
+      method: "POST",
+      body: formData,
+    });
+    if (!response.ok) {
+      throw new Error("Upload failed");
+    }
+    const payload = await response.json();
+    state.documents = payload.documents ?? [];
+    renderDocuments(state.documents);
+    setReadyState("Documents uploaded.");
+    analyzeButton.disabled = false;
+  } catch (error) {
+    setError(uploadStatus, "Unable to upload documents. Please try again.");
+  }
 });
 
-document.getElementById("analyze-button")?.addEventListener("click", async () => {
+analyzeButton?.addEventListener("click", async () => {
   const jd = state.documents.find((doc) => doc.type === "jd");
   const resume = state.documents.find((doc) => doc.type === "resume");
   const refs = state.documents.filter((doc) => doc.type === "reference").map((doc) => doc.id);
 
   if (!jd || !resume) {
-    analysisStatus.textContent = "Please upload one JD and one resume first.";
+    setError(analysisStatus, "Upload one JD and one resume before running analysis.");
     return;
   }
 
   setPhase("analyzing", "Generating analysis...");
-  const response = await fetch("/analysis/match", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      jd_document_id: jd.id,
-      resume_document_id: resume.id,
-      reference_document_ids: refs,
-    }),
-  });
-  const payload = await response.json();
-  state.phase = "analysis-ready";
-  analysisStatus.textContent = "Analysis ready.";
-  renderAnalysis(payload);
+  analyzeButton.disabled = true;
+  chatButton.disabled = true;
+
+  try {
+    const response = await fetch("/analysis/match", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jd_document_id: jd.id,
+        resume_document_id: resume.id,
+        reference_document_ids: refs,
+      }),
+    });
+    if (!response.ok) {
+      throw new Error("Analysis failed");
+    }
+    const payload = await response.json();
+    renderAnalysis(payload);
+    analysisStatus.textContent = "Analysis ready.";
+    state.phase = "analysis-ready";
+    chatButton.disabled = false;
+  } catch (error) {
+    setError(analysisStatus, "Unable to generate analysis right now.");
+  } finally {
+    analyzeButton.disabled = false;
+  }
 });
 
-document.getElementById("chat-button")?.addEventListener("click", async () => {
+chatButton?.addEventListener("click", async () => {
   if (!state.analysisId) {
-    chatStatus.textContent = "Run analysis before asking a follow-up question.";
+    setError(chatStatus, "Run analysis before asking a follow-up question.");
     return;
   }
 
   setPhase("asking", "Collecting supporting evidence...");
-  const response = await fetch("/chat/query", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      analysis_id: state.analysisId,
-      question: chatQuestion?.value || "What should the candidate emphasize?",
-    }),
-  });
-  const payload = await response.json();
-  chatStatus.textContent = "Answer ready.";
-  renderChatAnswer(payload);
+  chatButton.disabled = true;
+
+  try {
+    const response = await fetch("/chat/query", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        analysis_id: state.analysisId,
+        question: chatQuestion?.value || "What should the candidate emphasize?",
+      }),
+    });
+    if (!response.ok) {
+      throw new Error("Follow-up failed");
+    }
+    const payload = await response.json();
+    renderChatAnswer(payload);
+    chatStatus.textContent = "Answer ready.";
+  } catch (error) {
+    setError(chatStatus, "Unable to answer that question right now.");
+  } finally {
+    chatButton.disabled = false;
+  }
 });
