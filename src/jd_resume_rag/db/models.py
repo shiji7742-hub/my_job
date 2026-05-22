@@ -46,3 +46,18 @@ class Analysis(Base):
     @property
     def reference_document_ids(self) -> list[int]:
         return json.loads(self.reference_document_ids_json)
+
+
+class ChatRecord(Base):
+    __tablename__ = "chat_records"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    analysis_id: Mapped[int] = mapped_column(ForeignKey("analyses.id"), nullable=False)
+    question: Mapped[str] = mapped_column(Text, nullable=False)
+    answer: Mapped[str] = mapped_column(Text, nullable=False)
+    citations_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC), nullable=False)
+
+    @property
+    def citations(self) -> list[dict]:
+        return json.loads(self.citations_json)
